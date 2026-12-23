@@ -1,0 +1,21 @@
+[Unit]
+Description=TAK Server and SitaWare HQ bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=tak-to-sw
+WorkingDirectory=/opt/TAK-to-SW
+ExecStart=/opt/TAK-to-SW/.venv/bin/python tak_to_sw.py
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# Its own code stays read-only: it reads what others send.
+ReadWritePaths=/opt/TAK-to-SW/state
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+title = "TAK-to-SW gitleaks config"
+
+[extend]
+useDefault = true

@@ -1,0 +1,19 @@
+# The operator's own: settings, certificates, the address of the export, kept markers
+settings.env
+certs/
+state/
+*.key
+*.pem
+*.p12
+*.bak
+
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Commit message notes and agent notes (local only)
+docs/COMMIT_MSG.txt
+CLAUDE.md
+AGENTS.md
+.claude/
+.remember/

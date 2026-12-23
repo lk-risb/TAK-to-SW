@@ -1,0 +1,84 @@
+name: security
+
+# Two jobs:
+#   secrets       blocks. A credential in the history is never noise. Mark it a required check on main.
+#   tests         blocks. Installs as an operator does, then runs the bridge between stand-ins of both systems.
+
+on:
+  push:                       # every branch: a secret pushed to a feature branch is leaked before any pull request exists
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GITLEAKS_VERSION: "v8.30.0"
+
+jobs:
+  secrets:
+    name: secret scan (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0              # the whole history: a secret removed in a later commit is still leaked
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          plain="${GITLEAKS_VERSION#v}"
+          archive="gitleaks_${plain}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/${GITLEAKS_VERSION}"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 5 --retry-delay 3 --retry-all-errors -o "/tmp/${archive}" "${base}/${archive}"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/checksums.txt "${base}/gitleaks_${plain}_checksums.txt"
+          expected="$(awk -v f="${archive}" '$NF == f {print $1; exit}' /tmp/checksums.txt)"
+          actual="$(sha256sum "/tmp/${archive}" | awk '{print $1}')"
+          if [[ -z "$expected" || "$actual" != "$expected" ]]; then
+            echo "::error::Checksum mismatch for gitleaks ${GITLEAKS_VERSION}"
+            exit 1
+          fi
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf "/tmp/${archive}" -C "$HOME/.local/bin" gitleaks
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Scan history
+        run: gitleaks git . --config .gitleaks.toml --no-banner --redact=100 --log-level warn --exit-code 1
+
+  tests:
+    name: install and bridge (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Test
+        run: |
+          python tak_to_sw.py install
+          bin=.venv/bin; [ -d "$bin" ] || bin=.venv/Scripts
+          "$bin/python" -m pip install --quiet pytest
+          "$bin/python" -m pytest -q tests
