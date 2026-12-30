@@ -13,7 +13,7 @@ Lithuanian: [README-LT.md](README-LT.md)
 Nothing goes back to the system it came from. What its own system deletes disappears on the other side too. The bridge must be running at that moment:
 a TAK marker deleted while it is off stays in SitaWare for up to a day, and a SitaWare object deleted while it is off stays in TAK until a TAK user deletes it.
 
-The translation is done by [transformer](https://github.com/lk-risb/transformer), a git submodule. Tested against stand-ins only, not yet against a real SitaWare.
+The translation is done by [transformer](https://github.com/lk-risb/transformer), a git submodule. Tested with a real TAK Server and SitaWare HQ: a marker reached the NVG feed, and a TAK user reached SitaWare as a friendly unit (FFI). Not tested there: SitaWare reading the NVG feed, NFFI, and SitaWare to TAK.
 
 ## Install
 

@@ -13,7 +13,7 @@ Angliškai: [README.md](README.md)
 Niekas negrįžta į sistemą, iš kurios atėjo. Ką ištrina objekto sistema, dingsta ir kitoje pusėje. Tuo metu programa turi veikti:
 jai neveikiant ištrintas TAK žymeklis SitaWare sistemoje lieka iki paros, o ištrintas SitaWare objektas lieka TAK sistemoje, kol jį ištrina TAK naudotojas.
 
-Duomenis verčia [transformer](https://github.com/lk-risb/transformer), git submodule'is. Išbandyta tik su pakaitalais, dar ne su tikra SitaWare.
+Duomenis verčia [transformer](https://github.com/lk-risb/transformer), git submodule'is. Išbandyta su tikrais TAK Server ir SitaWare HQ: žymeklis pasiekė NVG srautą, o TAK naudotojas SitaWare sistemoje atsirado kaip savas vienetas (FFI). Su jais dar neišbandyta: kaip SitaWare pasiima NVG srautą, NFFI ir kelias iš SitaWare į TAK.
 
 ## Diegimas
 
